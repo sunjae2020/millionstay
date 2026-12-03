@@ -1744,7 +1744,9 @@
     "col_line_period": "期間",
     "consolidated_children": "住戸別請求書",
     "payment_board": "入金状況",
-    "withholding_breakdown": "= {{supply}} − 源泉徴収 {{tax}}"
+    "withholding_breakdown": "= {{supply}} − 源泉徴収 {{tax}}",
+    "section_evidence": "添付書類",
+    "evidence_hint": "ここにアップロードした領収書・見積書（写真またはPDF）は、請求書のプレビュー・印刷・ダウンロード・メールで請求書の後ろに一緒に付きます。写真は1行に2枚ずつ配置されます。"
   },
   "workorder": {
     "new": "新規作業指示",

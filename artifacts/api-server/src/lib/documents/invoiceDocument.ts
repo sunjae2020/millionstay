@@ -14,6 +14,7 @@ import {
   type CompanyInfo,
 } from "./theme";
 import { t, formatDocDate, statusLabel, type DocLang } from "./i18n";
+import { renderEvidenceSection, type InvoiceEvidence } from "./invoiceEvidence";
 
 /** Enriched invoice shape as returned by `enrichInvoices()` in routes/invoices.ts. */
 export interface InvoiceDocInput {
@@ -264,12 +265,19 @@ export function buildInvoiceBody(inv: InvoiceDocInput, lang: DocLang = "en", ter
   `;
 }
 
-/** Build the full standalone HTML document for an invoice. */
-export function buildInvoiceHtml(inv: InvoiceDocInput, company?: CompanyInfo, forPrint = true, lang: DocLang = "en", termsHtml = ""): string {
+/**
+ * Build the full standalone HTML document for an invoice.
+ * `evidence` — 청구서에 올린 영수증·견적서 이미지. 있으면 본문 뒤 새 쪽에 함께
+ * 인쇄된다(PDF 증빙은 렌더 후 `appendEvidencePdfs` 로 잇는다).
+ */
+export function buildInvoiceHtml(
+  inv: InvoiceDocInput, company?: CompanyInfo, forPrint = true, lang: DocLang = "en", termsHtml = "",
+  evidence?: InvoiceEvidence,
+): string {
   const status = inv.status || "Draft";
   return renderDocumentShell({
     docType: t(lang, "doctype.invoice"),
-    bodyHtml: buildInvoiceBody(inv, lang, termsHtml),
+    bodyHtml: buildInvoiceBody(inv, lang, termsHtml) + (evidence ? renderEvidenceSection(evidence, lang) : ""),
     company: company ?? getCompanyInfo(),
     forPrint,
     watermark: { text: statusLabel(lang, status), color: statusWatermarkColor(status) },

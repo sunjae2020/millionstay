@@ -28,13 +28,14 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { useBrand } from "@/contexts/ThemeContext";
 import { SUPPORTED_CURRENCIES, formatMoney } from "@/lib/currency";
-import { ArrowLeft, Trash2, Save, FileText, Layers } from "lucide-react";
+import { ArrowLeft, Trash2, Save, FileText, Layers, Paperclip } from "lucide-react";
 import { apiFetch } from "@/lib/apiFetch";
 import { useToast } from "@/hooks/use-toast";
 import { DocumentVersions } from "@/components/DocumentVersions";
 import { DocumentPreviewDialog, useDocumentPreview } from "@/components/DocumentPreviewDialog";
 import { InvoiceLineItemsEditor, type InvoiceLineItem } from "@/components/InvoiceLineItemsEditor";
 import { TenantLinkCard } from "@/components/TenantLinkCard";
+import EntityDocuments from "@/components/EntityDocuments";
 
 const statusColors: Record<string, string> = {
   Draft: "bg-gray-100 text-gray-600",
@@ -517,6 +518,18 @@ export default function InvoiceDetail() {
             </div>
           )}
         </form>
+
+        {/* 첨부 증빙 — 영수증·견적서 사진/PDF. 청구서 미리보기·인쇄·메일에 함께 붙는다. */}
+        {!isNew && (
+          <div className="mt-4 border rounded-lg bg-white p-4 sm:p-6">
+            <h2 className="text-sm font-semibold uppercase text-primary tracking-wide mb-1 flex items-center gap-2">
+              <Paperclip className="h-4 w-4" />
+              {t('invoice.section_evidence')}
+            </h2>
+            <p className="text-xs text-muted-foreground mb-4">{t('invoice.evidence_hint')}</p>
+            <EntityDocuments entityType="invoice" entityId={Number(id)} defaultDocType="receipt" />
+          </div>
+        )}
 
         {/* 계약 결제 일정 — 이 청구서가 그 계약의 어느 회차를 청구한 것인지,
             그리고 회차별로 얼마가 실제로 들어왔는지(거래 원장 집계). */}

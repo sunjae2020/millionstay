@@ -1742,7 +1742,9 @@
     "col_line_period": "ช่วงเวลา",
     "consolidated_children": "ใบแจ้งหนี้รายห้อง",
     "payment_board": "สถานะการชำระ",
-    "withholding_breakdown": "= {{supply}} − ภาษีหัก ณ ที่จ่าย {{tax}}"
+    "withholding_breakdown": "= {{supply}} − ภาษีหัก ณ ที่จ่าย {{tax}}",
+    "section_evidence": "เอกสารประกอบ",
+    "evidence_hint": "ใบเสร็จและใบเสนอราคาที่แนบไว้ที่นี่ (รูปภาพหรือ PDF) จะพิมพ์ต่อท้ายใบแจ้งหนี้ในการแสดงตัวอย่าง พิมพ์ ดาวน์โหลด และอีเมล รูปภาพจะเรียงแถวละสองรูป"
   },
   "workorder": {
     "new": "ใบสั่งงานใหม่",

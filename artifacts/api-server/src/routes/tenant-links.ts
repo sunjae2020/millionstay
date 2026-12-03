@@ -30,6 +30,7 @@ import {
 } from "../services/tenantLinks.js";
 import { buildInvoiceDocInput, invoiceFilename, sendPdf } from "./invoices.js";
 import { buildInvoiceHtml } from "../lib/documents/invoiceDocument";
+import { loadInvoiceEvidence } from "../lib/documents/invoiceEvidence";
 import { resolveCompanyInfo } from "../lib/documents/companyInfo";
 import { resolveTemplateBody } from "../lib/documents/templateEngine";
 import { normalizeLang, type DocLang } from "../lib/documents/i18n";
@@ -1070,10 +1071,12 @@ publicRouter.get("/v1/public/invoice-pay/:token/document.pdf", async (req, res):
       ref: doc.invoice_ref, due_date: doc.due_date ?? "",
     });
     const asHtml = req.query.format === "html";
-    const html = buildInvoiceHtml(doc, await resolveCompanyInfo(lang), !asHtml, lang, terms);
+    // 세입자도 청구 근거(영수증·견적서)를 같은 문서에서 본다.
+    const evidence = await loadInvoiceEvidence(found.link.context_id);
+    const html = buildInvoiceHtml(doc, await resolveCompanyInfo(lang), !asHtml, lang, terms, evidence);
     if (asHtml) { res.type("html").send(html); return; }
     void appendLinkAudit(found.link.id, { event: "pdf_downloaded", ip: clientIp(req) });
-    await sendPdf(res, html, await invoiceFilename(found.link.context_id, doc, "invoice"));
+    await sendPdf(res, html, await invoiceFilename(found.link.context_id, doc, "invoice"), evidence);
   } catch (err: any) {
     res.status(500).send("Failed to render document");
   }

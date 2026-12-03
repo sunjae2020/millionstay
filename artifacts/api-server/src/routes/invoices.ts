@@ -8,6 +8,7 @@ import { logAction } from "../utils/auditLog";
 import { keywordCondition, accountIdsByName, dateRangeConditions, yearConditions, distinctYears, columnMatches } from "../lib/listSearch";
 import { getRateToAud } from "../lib/rateSnapshot";
 import { buildInvoiceHtml, type InvoiceDocInput } from "../lib/documents/invoiceDocument";
+import { loadInvoiceEvidence, appendEvidencePdfs, NO_EVIDENCE, type InvoiceEvidence } from "../lib/documents/invoiceEvidence";
 import { buildReceiptHtml } from "../lib/documents/receiptDocument";
 import { htmlToPdf, PdfUnavailableError } from "../lib/documents/pdf";
 import { resolveCompanyInfo, resolveIssuerCountry } from "../lib/documents/companyInfo";
@@ -630,14 +631,16 @@ router.get("/v1/invoices/:id/pdf", async (req, res): Promise<void> => {
   const terms = await resolveTemplateBody("pdf", "pdf.invoice", lang, {
     ref: docInput.invoice_ref, due_date: docInput.due_date ?? "",
   });
-  const html = buildInvoiceHtml(docInput, await resolveCompanyInfo(lang), !asHtml, lang, terms);
+  // 청구서에 올린 영수증·견적서 증빙을 뒤에 함께 인쇄한다.
+  const evidence = await loadInvoiceEvidence(id);
+  const html = buildInvoiceHtml(docInput, await resolveCompanyInfo(lang), !asHtml, lang, terms, evidence);
 
   if (asHtml) {
     res.type("html").send(html);
     return;
   }
 
-  await sendPdf(res, html, await invoiceFilename(id, docInput, "invoice"));
+  await sendPdf(res, html, await invoiceFilename(id, docInput, "invoice"), evidence);
 });
 
 /**
@@ -685,9 +688,11 @@ export async function sendPdf(
   res: import("express").Response,
   html: string,
   filename: string,
+  /** 청구서 첨부 증빙 — PDF 증빙을 렌더 결과 뒤에 잇는다. */
+  evidence: InvoiceEvidence = NO_EVIDENCE,
 ): Promise<void> {
   try {
-    const pdf = await htmlToPdf(html);
+    const pdf = await appendEvidencePdfs(await htmlToPdf(html), evidence);
     res.setHeader("Content-Type", "application/pdf");
     setDocFileName(res, filename);
     res.setHeader("Content-Length", String(pdf.length));
@@ -725,12 +730,13 @@ async function emailInvoiceDocument(req: import("express").Request, res: import(
   const terms = kind === "invoice"
     ? await resolveTemplateBody("pdf", "pdf.invoice", lang, { ref: docInput.invoice_ref, due_date: docInput.due_date ?? "" })
     : await resolveTemplateBody("pdf", "pdf.receipt", lang, { ref: docInput.invoice_ref });
+  const evidence = kind === "invoice" ? await loadInvoiceEvidence(id) : NO_EVIDENCE;
   const html = kind === "receipt"
     ? buildReceiptHtml(docInput, company, true, lang, terms)
-    : buildInvoiceHtml(docInput, company, true, lang, terms);
+    : buildInvoiceHtml(docInput, company, true, lang, terms, evidence);
   let pdf: Buffer;
   try {
-    pdf = await htmlToPdf(html);
+    pdf = await appendEvidencePdfs(await htmlToPdf(html), evidence);
   } catch (err) {
     if (err instanceof PdfUnavailableError) { res.status(503).json({ error: err.message }); return; }
     res.status(500).json({ error: "Failed to generate PDF" }); return;
@@ -811,10 +817,11 @@ async function freezeInvoiceDocument(req: import("express").Request, res: import
   const terms = kind === "invoice"
     ? await resolveTemplateBody("pdf", "pdf.invoice", lang, { ref: docInput.invoice_ref, due_date: docInput.due_date ?? "" })
     : await resolveTemplateBody("pdf", "pdf.receipt", lang, { ref: docInput.invoice_ref });
-  const html = kind === "receipt" ? buildReceiptHtml(docInput, company, true, lang, terms) : buildInvoiceHtml(docInput, company, true, lang, terms);
+  const evidence = kind === "invoice" ? await loadInvoiceEvidence(id) : NO_EVIDENCE;
+  const html = kind === "receipt" ? buildReceiptHtml(docInput, company, true, lang, terms) : buildInvoiceHtml(docInput, company, true, lang, terms, evidence);
   let pdf: Buffer;
   try {
-    pdf = await htmlToPdf(html);
+    pdf = await appendEvidencePdfs(await htmlToPdf(html), evidence);
   } catch (err) {
     if (err instanceof PdfUnavailableError) { res.status(503).json({ error: err.message }); return; }
     res.status(500).json({ error: "Failed to generate PDF" }); return;

@@ -1762,7 +1762,9 @@
     "col_line_period": "Period",
     "consolidated_children": "Per-space invoices",
     "payment_board": "Rent board",
-    "withholding_breakdown": "= {{supply}} − withholding {{tax}}"
+    "withholding_breakdown": "= {{supply}} − withholding {{tax}}",
+    "section_evidence": "Supporting documents",
+    "evidence_hint": "Receipts and quotes attached here (photos or PDF) are printed after the invoice in the preview, print, download and email. Images appear two per row."
   },
   "workorder": {
     "new": "New Work Order",

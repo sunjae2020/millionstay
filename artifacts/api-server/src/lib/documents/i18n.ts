@@ -255,6 +255,10 @@ const LABELS: Dict = {
     vi: "Vui lòng ghi số phòng và họ tên trong nội dung chuyển khoản.",
   },
 
+  // ── Invoice supporting documents (청구서 첨부 증빙) ─────────────────────────
+  "evidence.heading":      { en: "Supporting documents", ko: "첨부 증빙", zh: "附件凭证", ja: "添付書類", th: "เอกสารประกอบ", vi: "Chứng từ đính kèm" },
+  "evidence.notPrintable": { en: "Attached (not printable)", ko: "첨부됨(인쇄 불가 형식)", zh: "已附加（无法打印的格式）", ja: "添付済み（印刷できない形式）", th: "แนบแล้ว (รูปแบบที่พิมพ์ไม่ได้)", vi: "Đã đính kèm (định dạng không in được)" },
+
   // ── Move-out confirmation / deposit settlement (퇴거 세대 확인서) ──────────
   "doctype.move_out":     { en: "Move-out Settlement Confirmation", ko: "퇴거 세대 정산 확인서", zh: "退租结算确认书", ja: "退去世帯精算確認書", th: "หนังสือยืนยันการชำระบัญชีย้ายออก", vi: "Xác nhận quyết toán trả phòng" },
   "doctype.inspection":   { en: "Unit Inspection", ko: "세대점검표", zh: "房屋验收表", ja: "住戸点検表", th: "ใบตรวจสภาพห้อง", vi: "Phiếu kiểm tra căn hộ" },
