@@ -3538,7 +3538,9 @@
     "toast_email_sent": "Email sent",
     "toast_email_sent_desc": "Quote emailed to {{to}}.",
     "toast_email_failed": "Email failed",
-    "doc_label": "Quote"
+    "doc_label": "Quote",
+    "section_evidence": "Supporting documents",
+    "evidence_hint": "Receipts and supplier quotes attached here (photos or PDF) are printed after the quote in the preview, print, download and email. Images appear two per row."
   },
   "media": {
     "page_title": "Media Library",

@@ -3489,7 +3489,9 @@
     "toast_email_sent": "Đã gửi email",
     "toast_email_sent_desc": "Đã gửi báo giá qua email cho {{to}}.",
     "toast_email_failed": "Gửi email thất bại",
-    "doc_label": "Báo giá"
+    "doc_label": "Báo giá",
+    "section_evidence": "Chứng từ đính kèm",
+    "evidence_hint": "Biên lai và báo giá nhà cung cấp đính kèm tại đây (ảnh hoặc PDF) sẽ được in sau báo giá khi xem trước, in, tải xuống và gửi email. Ảnh được xếp hai ảnh mỗi hàng."
   },
   "media": {
     "page_title": "Thư viện Media",

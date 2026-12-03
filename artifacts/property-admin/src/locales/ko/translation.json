@@ -3538,7 +3538,9 @@
     "toast_email_sent_desc": "견적서를 {{to}}에게 이메일로 보냈습니다.",
     "toast_email_failed": "이메일 전송 실패",
     "doc_label": "견적서",
-    "pdf": "PDF"
+    "pdf": "PDF",
+    "section_evidence": "첨부 증빙",
+    "evidence_hint": "여기에 올린 영수증·업체 견적서(사진 또는 PDF)는 견적서 미리보기·인쇄·다운로드·메일에 견적서 뒤로 함께 붙습니다. 사진은 한 줄에 두 장씩 들어갑니다."
   },
   "media": {
     "page_title": "미디어 라이브러리",

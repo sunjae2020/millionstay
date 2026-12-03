@@ -3514,7 +3514,9 @@
     "toast_email_sent": "メールを送信しました",
     "toast_email_sent_desc": "見積書を {{to}} にメールで送信しました。",
     "toast_email_failed": "メールの送信に失敗しました",
-    "doc_label": "見積書"
+    "doc_label": "見積書",
+    "section_evidence": "添付書類",
+    "evidence_hint": "ここにアップロードした領収書・業者見積書（写真またはPDF）は、見積書のプレビュー・印刷・ダウンロード・メールで見積書の後ろに一緒に付きます。写真は1行に2枚ずつ配置されます。"
   },
   "media": {
     "page_title": "メディアライブラリ",

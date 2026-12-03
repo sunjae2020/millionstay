@@ -8,6 +8,7 @@ import { keywordCondition, accountIdsByName, dateRangeConditions, yearConditions
 import { deletedFilter, makeBulkDelete, makeBulkRestore } from "../lib/softDelete";
 import { buildQuoteHtml, type QuoteDocInput } from "../lib/documents/quoteDocument";
 import { htmlToPdf, PdfUnavailableError } from "../lib/documents/pdf";
+import { loadQuoteEvidence, appendEvidencePdfs } from "../lib/documents/invoiceEvidence";
 import { resolveDocFileName, setDocFileName } from "../lib/documents/docFileName";
 import { resolveCompanyInfo } from "../lib/documents/companyInfo";
 import { normalizeLang, t } from "../lib/documents/i18n";
@@ -299,10 +300,12 @@ router.get("/v1/quotes/:id/pdf", async (req, res): Promise<void> => {
   const terms = await resolveTemplateBody("pdf", "pdf.quote", lang, {
     ref: docInput.quote_ref, valid_until: docInput.valid_until ?? "",
   });
-  const html = buildQuoteHtml(docInput, await resolveCompanyInfo(lang), !asHtml, lang, terms);
+  // 견적서에 올린 첨부 증빙을 뒤에 함께 인쇄한다.
+  const evidence = await loadQuoteEvidence(id);
+  const html = buildQuoteHtml(docInput, await resolveCompanyInfo(lang), !asHtml, lang, terms, evidence);
   if (asHtml) { res.type("html").send(html); return; }
   try {
-    const pdf = await htmlToPdf(html);
+    const pdf = await appendEvidencePdfs(await htmlToPdf(html), evidence);
     res.setHeader("Content-Type", "application/pdf");
     setDocFileName(res, await quoteFilename(id, docInput));
     res.setHeader("Content-Length", String(pdf.length));
@@ -339,7 +342,11 @@ router.post("/v1/quotes/:id/email", async (req, res): Promise<void> => {
   const quoteTerms = await resolveTemplateBody("pdf", "pdf.quote", lang, { ref: docInput.quote_ref, valid_until: docInput.valid_until ?? "" });
   let pdf: Buffer;
   try {
-    pdf = await htmlToPdf(buildQuoteHtml(docInput, await resolveCompanyInfo(lang), true, lang, quoteTerms));
+    const evidence = await loadQuoteEvidence(id);
+    pdf = await appendEvidencePdfs(
+      await htmlToPdf(buildQuoteHtml(docInput, await resolveCompanyInfo(lang), true, lang, quoteTerms, evidence)),
+      evidence,
+    );
   } catch (err) {
     if (err instanceof PdfUnavailableError) { res.status(503).json({ error: err.message }); return; }
     res.status(500).json({ error: "Failed to generate PDF" }); return;
@@ -376,7 +383,11 @@ router.post("/v1/quotes/:id/freeze", async (req, res): Promise<void> => {
   const quoteTerms = await resolveTemplateBody("pdf", "pdf.quote", lang, { ref: docInput.quote_ref, valid_until: docInput.valid_until ?? "" });
   let pdf: Buffer;
   try {
-    pdf = await htmlToPdf(buildQuoteHtml(docInput, await resolveCompanyInfo(lang), true, lang, quoteTerms));
+    const evidence = await loadQuoteEvidence(id);
+    pdf = await appendEvidencePdfs(
+      await htmlToPdf(buildQuoteHtml(docInput, await resolveCompanyInfo(lang), true, lang, quoteTerms, evidence)),
+      evidence,
+    );
   } catch (err) {
     if (err instanceof PdfUnavailableError) { res.status(503).json({ error: err.message }); return; }
     res.status(500).json({ error: "Failed to generate PDF" }); return;

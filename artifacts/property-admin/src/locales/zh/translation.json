@@ -3517,7 +3517,9 @@
     "toast_email_sent": "邮件已发送",
     "toast_email_sent_desc": "报价单已通过邮件发送至 {{to}}。",
     "toast_email_failed": "邮件发送失败",
-    "doc_label": "报价单"
+    "doc_label": "报价单",
+    "section_evidence": "附件凭证",
+    "evidence_hint": "在此上传的收据、供应商报价（照片或PDF）会在报价单预览、打印、下载和邮件中附在报价单之后。照片每行排两张。"
   },
   "media": {
     "page_title": "媒体库",

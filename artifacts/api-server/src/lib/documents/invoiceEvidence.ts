@@ -1,8 +1,9 @@
 /**
  * 청구서 첨부 증빙 — 영수증·견적서처럼 청구 금액의 근거가 되는 서류를 청구서와
  * 그 수납 영수증(청구서 영수증·청구서를 수납한 거래 영수증) 뒤에 함께 인쇄한다.
+ * 견적서도 같은 방식으로 자기 첨부 증빙(entity_type=quote)을 뒤에 붙인다.
  *
- * 증빙은 청구서 상세의 "첨부 증빙" 패널(범용 /v1/documents, entity_type=invoice)로
+ * 증빙은 청구서·견적서 상세의 "첨부 증빙" 패널(범용 /v1/documents)로
  * 올린다. 발송 동결 스냅숏(version 이 있는 행)은 청구서 자신이라 제외한다.
  *
  *  - 이미지(jpg/png/gif/webp): 청구서 뒤 "첨부 증빙" 쪽에 두 장씩 나란히 — 폰으로
@@ -38,11 +39,20 @@ function kindOf(mime: string, fileName: string): "image" | "pdf" | "other" {
 }
 
 /** 청구서에 올린 증빙을 올린 순서대로 읽어 온다. */
-export async function loadInvoiceEvidence(invoiceId: number): Promise<InvoiceEvidence> {
+export function loadInvoiceEvidence(invoiceId: number): Promise<InvoiceEvidence> {
+  return loadEvidence("invoice", invoiceId);
+}
+
+/** 견적서에 올린 증빙을 올린 순서대로 읽어 온다. */
+export function loadQuoteEvidence(quoteId: number): Promise<InvoiceEvidence> {
+  return loadEvidence("quote", quoteId);
+}
+
+async function loadEvidence(entityType: "invoice" | "quote", entityId: number): Promise<InvoiceEvidence> {
   const rows = await db.select().from(documentsTable)
     .where(and(
-      eq(documentsTable.entity_type, "invoice"),
-      eq(documentsTable.entity_id, invoiceId),
+      eq(documentsTable.entity_type, entityType),
+      eq(documentsTable.entity_id, entityId),
       isNull(documentsTable.deleted_at),
       isNull(documentsTable.version),
     ))

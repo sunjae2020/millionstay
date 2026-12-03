@@ -6,6 +6,7 @@
  */
 import { renderDocumentShell, escapeHtml, getCompanyInfo, statusWatermarkColor, formatDocMoney, type CompanyInfo } from "./theme";
 import { t, formatDocDate, statusLabel, type DocLang } from "./i18n";
+import { renderEvidenceSection, type InvoiceEvidence } from "./invoiceEvidence";
 
 export interface QuoteLine {
   name: string;
@@ -94,11 +95,18 @@ export function buildQuoteBody(q: QuoteDocInput, lang: DocLang = "en", termsHtml
   `;
 }
 
-export function buildQuoteHtml(q: QuoteDocInput, company?: CompanyInfo, forPrint = true, lang: DocLang = "en", termsHtml = ""): string {
+/**
+ * `evidence` — 견적서에 올린 첨부 증빙(자재 영수증·업체 견적 등). 본문 뒤 새 쪽에
+ * 인쇄된다(PDF 증빙은 렌더 후 `appendEvidencePdfs` 로 잇는다).
+ */
+export function buildQuoteHtml(
+  q: QuoteDocInput, company?: CompanyInfo, forPrint = true, lang: DocLang = "en", termsHtml = "",
+  evidence?: InvoiceEvidence,
+): string {
   const status = q.status || "Draft";
   return renderDocumentShell({
     docType: t(lang, "doctype.quote"),
-    bodyHtml: buildQuoteBody(q, lang, termsHtml),
+    bodyHtml: buildQuoteBody(q, lang, termsHtml) + (evidence ? renderEvidenceSection(evidence, lang) : ""),
     company: company ?? getCompanyInfo(),
     forPrint,
     watermark: { text: statusLabel(lang, status), color: statusWatermarkColor(status) },

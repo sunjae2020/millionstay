@@ -19,6 +19,8 @@ import { useToast } from "@/hooks/use-toast";
 import { DocumentVersions } from "@/components/DocumentVersions";
 import { FileText as FileTextIcon } from "lucide-react";
 import { DocumentPreviewDialog, useDocumentPreview } from "@/components/DocumentPreviewDialog";
+import EntityDocuments from "@/components/EntityDocuments";
+import { Paperclip } from "lucide-react";
 
 interface LineItem { name: string; quantity: number; unit_price: number; }
 
@@ -299,6 +301,18 @@ export default function QuoteDetail() {
             </div>
           </div>
         </div>
+
+        {/* 첨부 증빙 — 자재 영수증·업체 견적 사진/PDF. 견적서 미리보기·인쇄·메일에 함께 붙는다. */}
+        {!isNew && (
+          <div className="mt-4 border rounded-lg bg-white p-4 sm:p-6">
+            <h2 className="text-sm font-semibold uppercase text-primary tracking-wide mb-1 flex items-center gap-2">
+              <Paperclip className="h-4 w-4" />
+              {t("quote.section_evidence")}
+            </h2>
+            <p className="text-xs text-muted-foreground mb-4">{t("quote.evidence_hint")}</p>
+            <EntityDocuments entityType="quote" entityId={Number(id)} defaultDocType="receipt" />
+          </div>
+        )}
 
         <DocumentPreviewDialog config={previewConfig} onClose={closePreview} />
       </div>
