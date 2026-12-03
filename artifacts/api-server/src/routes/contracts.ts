@@ -1335,7 +1335,12 @@ export async function buildContractDocInput(
       // 주민등록번호 — 연락처/계정관리에 적혀 있을 때만 찍힌다.
       id_no: partyIdNo(tenantParty),
     },
-    property_address: [premises?.location, housingBuildingName, premises?.unit_no ? `${premises.unit_no}호` : null]
+    // 세대명은 보통 이미 "1815호"로 적혀 있다 — 끝에 호가 없을 때만 붙인다("1815호호" 방지).
+    property_address: [
+      premises?.location,
+      housingBuildingName,
+      premises?.unit_no ? (/호\s*$/.test(premises.unit_no) ? premises.unit_no.trim() : `${premises.unit_no}호`) : null,
+    ]
       .filter(Boolean).join(" ") || null,
     housing_type: (row.mlt_housing_type as MltHousingType | null) ?? null,
     area_exclusive_m2: premises?.exclusive_area_m2 ?? null,
