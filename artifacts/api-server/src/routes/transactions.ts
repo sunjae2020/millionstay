@@ -27,6 +27,7 @@ import { getAiClient, isTaskConfigured } from "../lib/ai/client";
 import { extractReceipt } from "../lib/billing/receiptOcr";
 import { contractPayoutTermsTable } from "@workspace/db";
 import { buildReceiptHtml } from "../lib/documents/receiptDocument";
+import { loadInvoiceEvidence, NO_EVIDENCE } from "../lib/documents/invoiceEvidence";
 import { type InvoiceDocInput } from "../lib/documents/invoiceDocument";
 import { resolveCompanyInfo } from "../lib/documents/companyInfo";
 import { resolveTemplateBody } from "../lib/documents/templateEngine";
@@ -1199,7 +1200,7 @@ router.get("/v1/transactions/:id/receipt/pdf", async (req, res): Promise<void> =
   const id = Number(req.params.id);
   if (!Number.isFinite(id)) { res.status(400).json({ error: "Invalid id" }); return; }
 
-  const [row] = await db.select({ status: transactionsTable.status, type: transactionsTable.txn_type })
+  const [row] = await db.select({ status: transactionsTable.status, type: transactionsTable.txn_type, invoice_id: transactionsTable.invoice_id })
     .from(transactionsTable).where(eq(transactionsTable.id, id)).limit(1);
   if (!row) { res.status(404).json({ error: "Not found" }); return; }
   if (row.status !== "confirmed" && row.status !== "posted") {
@@ -1213,7 +1214,9 @@ router.get("/v1/transactions/:id/receipt/pdf", async (req, res): Promise<void> =
   if (!docInput) { res.status(404).json({ error: "Not found" }); return; }
 
   const terms = await resolveTemplateBody("pdf", "pdf.receipt", lang, { ref: docInput.invoice_ref });
-  const html = buildReceiptHtml(docInput, await resolveCompanyInfo(lang), !asHtml, lang, terms);
+  // 청구서를 수납한 거래면 그 청구서의 첨부 증빙을 함께 붙인다.
+  const evidence = row.invoice_id ? await loadInvoiceEvidence(row.invoice_id) : NO_EVIDENCE;
+  const html = buildReceiptHtml(docInput, await resolveCompanyInfo(lang), !asHtml, lang, terms, evidence);
   if (asHtml) { res.type("html").send(html); return; }
 
   const filename = await resolveDocFileName({
@@ -1226,7 +1229,7 @@ router.get("/v1/transactions/:id/receipt/pdf", async (req, res): Promise<void> =
     org: [docInput.account_name],
     issueDate: docInput.paid_at ?? docInput.created_at,
   });
-  await sendPdf(res, html, filename);
+  await sendPdf(res, html, filename, evidence);
 });
 
 // ═══ 계약 결제 일정 ═════════════════════════════════════════════════════════

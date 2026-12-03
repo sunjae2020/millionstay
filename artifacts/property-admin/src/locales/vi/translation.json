@@ -1729,7 +1729,7 @@
     "payment_board": "Bảng thu tiền",
     "withholding_breakdown": "= {{supply}} − thuế khấu trừ {{tax}}",
     "section_evidence": "Chứng từ đính kèm",
-    "evidence_hint": "Biên lai và báo giá đính kèm tại đây (ảnh hoặc PDF) sẽ được in sau hóa đơn khi xem trước, in, tải xuống và gửi email. Ảnh được xếp hai ảnh mỗi hàng."
+    "evidence_hint": "Biên lai và báo giá đính kèm tại đây (ảnh hoặc PDF) sẽ được in sau hóa đơn và biên lai thanh toán khi xem trước, in, tải xuống và gửi email. Ảnh được xếp hai ảnh mỗi hàng."
   },
   "workorder": {
     "new": "Tạo phiếu công việc mới",

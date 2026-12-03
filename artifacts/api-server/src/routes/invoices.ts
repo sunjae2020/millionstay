@@ -656,10 +656,12 @@ router.get("/v1/invoices/:id/receipt/pdf", async (req, res): Promise<void> => {
   const docInput = await buildInvoiceDocInput(id, lang);
   if (!docInput) { res.status(404).json({ error: "Not found" }); return; }
   const terms = await resolveTemplateBody("pdf", "pdf.receipt", lang, { ref: docInput.invoice_ref });
-  const html = buildReceiptHtml(docInput, await resolveCompanyInfo(lang), !asHtml, lang, terms);
+  // 영수증에도 청구서와 같은 첨부 증빙을 붙인다.
+  const evidence = await loadInvoiceEvidence(id);
+  const html = buildReceiptHtml(docInput, await resolveCompanyInfo(lang), !asHtml, lang, terms, evidence);
 
   if (asHtml) { res.type("html").send(html); return; }
-  await sendPdf(res, html, await invoiceFilename(id, docInput, "receipt"));
+  await sendPdf(res, html, await invoiceFilename(id, docInput, "receipt"), evidence);
 });
 
 /**
@@ -730,9 +732,9 @@ async function emailInvoiceDocument(req: import("express").Request, res: import(
   const terms = kind === "invoice"
     ? await resolveTemplateBody("pdf", "pdf.invoice", lang, { ref: docInput.invoice_ref, due_date: docInput.due_date ?? "" })
     : await resolveTemplateBody("pdf", "pdf.receipt", lang, { ref: docInput.invoice_ref });
-  const evidence = kind === "invoice" ? await loadInvoiceEvidence(id) : NO_EVIDENCE;
+  const evidence = await loadInvoiceEvidence(id);
   const html = kind === "receipt"
-    ? buildReceiptHtml(docInput, company, true, lang, terms)
+    ? buildReceiptHtml(docInput, company, true, lang, terms, evidence)
     : buildInvoiceHtml(docInput, company, true, lang, terms, evidence);
   let pdf: Buffer;
   try {
@@ -817,8 +819,8 @@ async function freezeInvoiceDocument(req: import("express").Request, res: import
   const terms = kind === "invoice"
     ? await resolveTemplateBody("pdf", "pdf.invoice", lang, { ref: docInput.invoice_ref, due_date: docInput.due_date ?? "" })
     : await resolveTemplateBody("pdf", "pdf.receipt", lang, { ref: docInput.invoice_ref });
-  const evidence = kind === "invoice" ? await loadInvoiceEvidence(id) : NO_EVIDENCE;
-  const html = kind === "receipt" ? buildReceiptHtml(docInput, company, true, lang, terms) : buildInvoiceHtml(docInput, company, true, lang, terms, evidence);
+  const evidence = await loadInvoiceEvidence(id);
+  const html = kind === "receipt" ? buildReceiptHtml(docInput, company, true, lang, terms, evidence) : buildInvoiceHtml(docInput, company, true, lang, terms, evidence);
   let pdf: Buffer;
   try {
     pdf = await appendEvidencePdfs(await htmlToPdf(html), evidence);

@@ -7,6 +7,7 @@
 import { renderDocumentShell, escapeHtml, getCompanyInfo, statusWatermarkColor, formatDocMoney, type CompanyInfo } from "./theme";
 import { t, formatDocDate, statusLabel, type DocLang } from "./i18n";
 import type { InvoiceDocInput } from "./invoiceDocument";
+import { renderEvidenceSection, type InvoiceEvidence } from "./invoiceEvidence";
 
 function formatMoney(amount: string | number | null, currency: string | null): string {
   return formatDocMoney(amount, currency);
@@ -92,11 +93,18 @@ export function buildReceiptBody(inv: InvoiceDocInput, lang: DocLang = "en", ter
   `;
 }
 
-export function buildReceiptHtml(inv: InvoiceDocInput, company?: CompanyInfo, forPrint = true, lang: DocLang = "en", termsHtml = ""): string {
+/**
+ * `evidence` — 청구서에 올린 영수증·견적서 증빙. 청구서와 같이 본문 뒤 새 쪽에
+ * 인쇄된다(PDF 증빙은 렌더 후 `appendEvidencePdfs` 로 잇는다).
+ */
+export function buildReceiptHtml(
+  inv: InvoiceDocInput, company?: CompanyInfo, forPrint = true, lang: DocLang = "en", termsHtml = "",
+  evidence?: InvoiceEvidence,
+): string {
   const status = inv.status || "Draft";
   return renderDocumentShell({
     docType: t(lang, "doctype.receipt"),
-    bodyHtml: buildReceiptBody(inv, lang, termsHtml),
+    bodyHtml: buildReceiptBody(inv, lang, termsHtml) + (evidence ? renderEvidenceSection(evidence, lang) : ""),
     company: company ?? getCompanyInfo(),
     forPrint,
     watermark: { text: statusLabel(lang, status), color: statusWatermarkColor(status) },

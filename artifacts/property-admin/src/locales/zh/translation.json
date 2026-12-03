@@ -1748,7 +1748,7 @@
     "payment_board": "收款看板",
     "withholding_breakdown": "= {{supply}} − 代扣税 {{tax}}",
     "section_evidence": "附件凭证",
-    "evidence_hint": "在此上传的收据、报价单（照片或PDF）会在发票预览、打印、下载和邮件中附在发票之后。照片每行排两张。"
+    "evidence_hint": "在此上传的收据、报价单（照片或PDF）会在发票及收款收据的预览、打印、下载和邮件中附在文件之后。照片每行排两张。"
   },
   "workorder": {
     "new": "新建工单",
