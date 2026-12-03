@@ -818,6 +818,35 @@ router.get("/v1/contracts/:id", async (req, res): Promise<void> => {
   res.json({ ...result, signing_policy: resolveSigningPolicy(row) });
 });
 
+/**
+ * 신탁부동산의 수탁자 이름 — 세대(공간)의 소유주 계정. 세대에 없으면 상위 타입 공간,
+ * 그다음 건물의 소유주 계정을 본다. 계약의 임대인(위탁자)과 같은 계정이면 수탁자가
+ * 따로 없다는 뜻이라 null.
+ */
+async function resolveTrusteeName(
+  spaceId: number | null | undefined,
+  landlordAccountId: number | null,
+): Promise<string | null> {
+  if (!spaceId) return null;
+  const [space] = await db.select().from(spacesTable).where(eq(spacesTable.id, spaceId));
+  if (!space) return null;
+  let ownerId: number | null = space.landlord_account_id ?? null;
+  if (!ownerId && space.parent_space_id) {
+    const [parent] = await db.select({ o: spacesTable.landlord_account_id }).from(spacesTable)
+      .where(eq(spacesTable.id, space.parent_space_id));
+    ownerId = parent?.o ?? null;
+  }
+  if (!ownerId && space.property_id) {
+    const [prop] = await db.select({ o: propertiesTable.owner_account_id }).from(propertiesTable)
+      .where(eq(propertiesTable.id, space.property_id));
+    ownerId = prop?.o ?? null;
+  }
+  if (!ownerId || ownerId === landlordAccountId) return null;
+  const [owner] = await db.select({ name: accountsTable.name }).from(accountsTable)
+    .where(eq(accountsTable.id, ownerId));
+  return owner?.name?.trim() || null;
+}
+
 /** Build the branded-document input for a contract (enriched names + fields). */
 /**
  * Describe the leased unit for a Korean lease agreement's 부동산의 표시 table.
@@ -1397,7 +1426,19 @@ export async function buildContractDocInput(
         }
       : null,
     landlord: { name: housing.landlord.name, address: housing.landlord.address, phone: housing.landlord.phone },
-    tenant: { name: housing.tenant.name, address: housing.tenant.address, phone: housing.tenant.phone },
+    tenant: {
+      name: housing.tenant.name,
+      address: housing.tenant.address,
+      phone: housing.tenant.phone,
+      // 임차인 확약서의 신원 번호 칸 — 개인은 주민등록번호, 법인은 법인·사업자등록번호.
+      id_no: partyIdNo(tenantParty),
+      id_label: !tenantParty?.is_company
+        ? "주민등록번호"
+        : tenantParty.corporate_no ? "법인등록번호" : "사업자등록번호",
+    },
+    // 임차인 확인서(신탁부동산)의 수탁자 = 세대의 소유주 계정(신탁사). 계약의 임대인은
+    // 위탁자라 다르다 — 세대에 없으면 타입(상위 공간) → 건물 소유주 순으로 찾는다.
+    trustee_name: await resolveTrusteeName(row.space_id, row.landlord_account_id ?? null),
     start_date: row.start_date,
     end_date: row.end_date,
     deposit_amount: row.bond_amount,

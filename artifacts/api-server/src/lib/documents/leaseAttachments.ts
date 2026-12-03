@@ -65,6 +65,10 @@ export interface LeaseAttachmentParty {
   address?: string | null;
   phone?: string | null;
   birth_date?: string | null;
+  /** 신원 번호 — 개인은 주민등록번호, 법인은 법인등록번호(없으면 사업자등록번호). */
+  id_no?: string | null;
+  /** id_no 칸의 이름 ("주민등록번호" / "법인등록번호" / "사업자등록번호"). */
+  id_label?: string | null;
 }
 
 export interface LeaseAttachmentInput {
@@ -274,14 +278,14 @@ function renderGuaranteeUndertaking(d: LeaseAttachmentInput): string {
     ${dateLine(d.signed_on)}
     <table style="${TABLE}margin-top:24px;">
       <tr><th style="${HEAD}width:22%;">임차인 성명</th><td style="${CELL}">${escapeHtml(d.tenant.name ?? "")} <span style="margin-left:8px;">(서명 또는 인)</span></td></tr>
-      <tr><th style="${HEAD}">생년월일</th><td style="${CELL}">${escapeHtml(d.tenant.birth_date ?? "")}</td></tr>
+      <tr><th style="${HEAD}">${escapeHtml(d.tenant.id_label || "주민등록번호")}</th><td style="${CELL}">${escapeHtml(d.tenant.id_no ?? d.tenant.birth_date ?? "")}</td></tr>
       <tr><th style="${HEAD}">전화번호</th><td style="${CELL}">${escapeHtml(d.tenant.phone ?? "")}</td></tr>
     </table>
     <div style="font-size:11px;color:#333;margin-top:10px;line-height:1.7;">
       첨부 1. 인감증명서 또는 본인서명사실확인서(임대차계약과 동일한 날인일 경우 생략)<br/>
       &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;2. 임대차계약서 사본
     </div>
-    <div style="font-size:14px;font-weight:700;margin-top:30px;">주택도시보증공사 귀중</div>`;
+    <div style="font-size:14px;font-weight:700;margin-top:30px;">${escapeHtml(d.trustee_name || "주택도시보증공사")} 귀중</div>`;
 }
 
 const RENDERERS: Record<Exclude<LeaseAttachmentKind, "renewal_refusal">, (d: LeaseAttachmentInput) => string> = {
